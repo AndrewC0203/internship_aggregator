@@ -1988,6 +1988,23 @@ explanation instead; all four client-side error handlers (`render.ts` ×2, `rend
 so the wording lives in exactly one place. Requires the Render service's environment to pick
 up the new var (redeploy, or add it manually in the dashboard if blueprint auto-sync is off).
 
+**Addendum (2026-12-01): Render web service moved from Free to Starter ($7/mo).** Problem: the
+free plan spins the service down after 15 min idle, and the next visitor waits ~30-60s for a
+cold start. That is exactly what a recruiter clicking the live link sees, and the 2026-09-19
+keep-alive ping only hides it as long as a third-party cron keeps firing. Options: (a) stay
+Free + ping, $0 but cold starts come back whenever the ping lapses; (b) Starter, $7/mo, an
+always-on instance with no spin-down; (c) leave Render, which would re-open hosting
+(lock-in tier) for a $7 problem. Decision: (b). Changed in the Render dashboard **and** in
+`render.yaml` (`plan: starter`). The service is Blueprint-managed, so a blueprint sync would
+otherwise reset it to whatever `render.yaml` says, and a file still saying `plan: free` would
+quietly downgrade it. Reason (drafted from the session, edit if wrong): recruiting is live,
+the demo link is the project's first impression, and $7/mo is cheaper than a lost click.
+Tradeoffs accepted: a recurring cost where there was none; the keep-alive ping becomes
+redundant and can be retired. Neon stays on its free tier: its auto-suspend resumes
+transparently on the next connection (see the body above), so it isn't the cold-start
+bottleneck. The split itself (serve-only public,
+Ollama stages local) is unchanged.
+
 ## Decision 37: Nightly refresh — full sweep every night via gated launchd agent, no board rotation
 
 Problem: Listings need a reliable daily refresh (success metric) without manual runs, on a

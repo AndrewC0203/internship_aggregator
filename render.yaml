@@ -8,7 +8,7 @@ services:
   - type: web
     name: internship-aggregator-hub
     env: node
-    plan: free
+    plan: starter # $7/mo always-on; free tier spins down after 15 min idle (Decision 36 addendum 2026-12-01)
     buildCommand: npm ci && npx prisma migrate deploy && npm run build
     startCommand: npm start
     envVars:
